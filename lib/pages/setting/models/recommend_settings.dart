@@ -69,6 +69,15 @@ List<SettingsModel> get recommendSettings => [
     banScope: '推荐、热门、分区、相关视频',
   ),
   getBanWordModel(
+    title: '视频标签过滤',
+    key: SettingBoxKey.banTagForRecommend,
+    onChanged: (value) {
+      RecommendFilter.tagRegExp = value;
+      RecommendFilter.enableTagFilter = value.pattern.isNotEmpty;
+    },
+    banScope: '推荐、热门、排行榜、相关视频（按视频真实标签匹配）',
+  ),
+  getBanWordModel(
     title: '分区关键词过滤',
     key: SettingBoxKey.banWordForZone,
     onChanged: (value) {
