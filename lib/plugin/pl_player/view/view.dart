@@ -144,6 +144,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
   bool _pauseDueToPauseUponEnteringBackgroundMode = false;
 
+  // 桌面端：视频打开时让控件保持收起，忽略刚打开瞬间的鼠标进入/悬停事件
+  final DateTime _initTime = DateTime.now();
+
   StreamSubscription? _brightnessListener;
   void _onBrightnessChanged(double value) {
     if (mounted && _gestureType != .left) {
@@ -237,6 +240,16 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         ..tmpSubtitlePaddingB = plPlayerController.subtitlePaddingB
         ..subtitlePaddingB = minPadding
         ..updateSubtitleStyle();
+    }
+  }
+
+  // 打开后的短暂抑制期内不因鼠标事件弹出控件
+  bool get _isInitialControlsHidden =>
+      DateTime.now().difference(_initTime).inMilliseconds < 600;
+
+  void _showControlsOnMove() {
+    if (!_isInitialControlsHidden) {
+      plPlayerController.controls = true;
     }
   }
 
@@ -1977,8 +1990,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           cursor: !plPlayerController.showControls.value && isFullScreen
               ? SystemMouseCursors.none
               : MouseCursor.defer,
-          onEnter: (_) => plPlayerController.controls = true,
-          onHover: (_) => plPlayerController.controls = true,
+          onEnter: (_) => _showControlsOnMove(),
+          onHover: (_) => _showControlsOnMove(),
           onExit: (_) => plPlayerController.controls =
               widget.videoDetailController?.showSteinEdgeInfo.value ?? false,
           child: child,
