@@ -243,9 +243,14 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     }
   }
 
-  // 打开后的短暂抑制期内不因鼠标事件弹出控件
+  // 打开后的初始抑制期（2 秒）内不因鼠标事件弹出控件
   bool get _isInitialControlsHidden =>
-      DateTime.now().difference(_initTime).inMilliseconds < 600;
+      DateTime.now().difference(_initTime).inMilliseconds < 2000;
+
+  // 播放中且控件收起时才隐藏鼠标指针（暂停、播放结束、控件显示时不隐藏）
+  bool get _hideCursor =>
+      !plPlayerController.showControls.value &&
+      plPlayerController.isPlaying.value;
 
   void _showControlsOnMove() {
     if (!_isInitialControlsHidden) {
@@ -1987,7 +1992,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     if (PlatformUtils.isDesktop) {
       return Obx(
         () => MouseRegion(
-          cursor: !plPlayerController.showControls.value && isFullScreen
+          // 仅播放中且控件收起时隐藏指针；暂停/结束/移动鼠标即恢复
+          cursor: _hideCursor
               ? SystemMouseCursors.none
               : MouseCursor.defer,
           onEnter: (_) => _showControlsOnMove(),

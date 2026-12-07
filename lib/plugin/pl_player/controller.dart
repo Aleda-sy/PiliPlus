@@ -79,7 +79,15 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   static PlPlayerController? _instance;
 
-  PlayerStatus playerStatus = .paused;
+  PlayerStatus _playerStatus = .paused;
+  PlayerStatus get playerStatus => _playerStatus;
+  set playerStatus(PlayerStatus value) {
+    _playerStatus = value;
+    isPlaying.value = value.isPlaying;
+  }
+
+  /// 播放状态的响应式镜像：播放中为 true，暂停/结束时为 false
+  final RxBool isPlaying = false.obs;
 
   final Rx<DataStatus> dataStatus = Rx(.none);
 
